@@ -1,0 +1,14 @@
+# Obsidian 界面状态（经常变，不用上传）
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+.trash/
+
+# 密钥（最重要）
+.env
+*.key
+
+# Python 脚本产生的缓存
+__pycache__/
+*.pyc
+venv/
+.venv/
