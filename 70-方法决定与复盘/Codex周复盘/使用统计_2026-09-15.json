@@ -1,0 +1,62 @@
+{
+  "window": {
+    "start": "2026-09-08T21:10:48+08:00",
+    "end_exclusive": "2026-09-15T21:10:48+08:00",
+    "timezone": "Asia/Shanghai",
+    "excluded_current_audit": true
+  },
+  "coverage": {
+    "scanned_jsonl_files": 193,
+    "jsonl_files_with_window_events": 42,
+    "logical_tasks_with_interaction": 14,
+    "additional_initialization_only_tasks": 1,
+    "database_projected_turns": 290,
+    "normalized_turns": 325,
+    "completed_turns": 295,
+    "aborted_turns": 28,
+    "turns_without_end_event": 2,
+    "user_message_records": 268,
+    "command_execution_records": 809,
+    "file_change_records": 265,
+    "window_serialized_log_bytes": 96946103
+  },
+  "duration_hours": {
+    "response_intervals_sum": 16.82430250002278,
+    "response_intervals_union": 16.35096916668945,
+    "active_gap_5_minutes": 21.10041361113389,
+    "active_gap_10_minutes_baseline": 25.631802500022783,
+    "active_gap_15_minutes": 29.56846916668945
+  },
+  "baseline_project_hours": {
+    "知识库旧方案与技术路线转换": 10.688140277796322,
+    "本地知识库重整与第一版（含独立试作和治理）": 12.869356666670905,
+    "课件整图制作助手": 1.8305555555555555,
+    "课程总结": 0.2038888888888889,
+    "网盘下载咨询（并行分摊后）": 0.03986111111111111
+  },
+  "baseline_daily_hours": {
+    "2026-09-08_partial": 0.2713347222407659,
+    "2026-09-09": 7.607222222222222,
+    "2026-09-10": 3.0341666666666667,
+    "2026-09-11": 0.29444444444444445,
+    "2026-09-12": 4.91630111111535,
+    "2026-09-13": 1.3302777777777777,
+    "2026-09-14": 5.3372222222222225,
+    "2026-09-15_partial": 2.8408333333333333
+  },
+  "prompt_observations": {
+    "user_records_containing_next_step": 49,
+    "short_confirmation_exact_match_records": 35,
+    "nonempty_exact_text_repeat_occurrences_after_first": 39,
+    "note": "用户消息包括图片、粘贴材料、重试和人工转交回执；次数不是低效比例。"
+  },
+  "method": [
+    "原始会话事件与只读SQLite交叉核对，按逻辑任务、轮次与消息ID去重。",
+    "缺少结束事件的两轮只取到最后可见条目。",
+    "运行区间重叠部分仅计一次；不同项目并行时平均分摊。",
+    "基准补入相邻运行区间之间不超过10分钟的空隙，归到随后任务；更长空隙不计。",
+    "项目按任务主线归类，少量任务内跨主题讨论不逐句拆分。",
+    "5至15分钟阈值是方法敏感性分析，不是置信区间或真实人类工时上下界。",
+    "缓存采用扫描时存量，不能解释为本周净增。"
+  ]
+}
