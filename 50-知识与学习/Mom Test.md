@@ -3,6 +3,7 @@ source_id: course-import-20260914-04
 source_path: 'E:\.openclaw\zjj知识库\01知识库\80-资料资产与证据\AI产品从创意到上线_八节课程综合总结_详细版.md'
 status: verified
 scope: '课程需求验证阶段的用户访谈；重点了解过去行为和实际成本，不将口头赞美当作需求证据。'
+updated: 2026-09-14
 ---
 
 # Mom Test

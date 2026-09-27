@@ -3,6 +3,7 @@ source_id: course-import-20260914-04
 source_path: 'E:\.openclaw\zjj知识库\01知识库\80-资料资产与证据\AI产品从创意到上线_八节课程综合总结_详细版.md'
 status: verified
 scope: '课程中的页面演示和测试数据准备；模拟数据不能冒充真实用户、收入或运营成绩。'
+updated: 2026-09-14
 ---
 
 # Mock Data

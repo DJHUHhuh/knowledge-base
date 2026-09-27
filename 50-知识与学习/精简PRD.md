@@ -3,6 +3,7 @@ source_id: course-import-20260914-01
 source_path: 'E:\.openclaw\zjj知识库\01知识库\80-资料资产与证据\7.21-8.22_AI产品工程师完整课程总复习_从产品思维到企业级AI落地.md'
 status: verified
 scope: '课程中的产品需求整理与 AI、团队协作；字段属于课程推荐，不当作所有项目的强制格式。'
+updated: 2026-09-14
 ---
 
 # 精简PRD
