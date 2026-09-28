@@ -13,6 +13,11 @@
 结果中的 review 保存每题应保留的事实和不能添加的说法，供当前 Codex 批量复核。
 检查对象是当前工作区文件（包括已授权但尚未提交的修改）；Git编号仅用于定位历史。
 不保存模型标准答案，不将“锚点存在”或“未搜到时间”当作回答正确/没有答案的证明。
+用例文件名保持不变；suite_revision=2追加R07—R10，仍兼容原revision=1六项。
+R07只检查该用例不触发猜测性检索；整组共享资料准备不等于其对话上下文。
+R08只检查预先声明的依赖与锚点就绪；R09提供待复查的测试初稿，不将其当证据。
+R10计数实际补查及新增命中位置；相同位置不算新片段，但位置数量不证明证据有效。
+所有新场景仍需要当前Codex按场景输入生成实际回复并核对行为，不宣称独立盲测。
 仅支持本库四个必填属性的单行标量写法；复杂 YAML 明确报错，不猜测解析结果。
 文件链接只检查本地 Markdown 目标，不检验 Obsidian 界面跳转、网页或章节锚点。
 路径校验是脚本操作边界，不是操作系统安全隔离或 D06 拦截测试。
@@ -144,6 +149,51 @@ function Get-KbContext([string]$Text, [int[]]$Centers) {
     return @($numbers | ForEach-Object { @{ line=$_; text=$lines[$_-1] } })
 }
 
+function Get-KbSuiteRevision([hashtable]$Suite) {
+    $revision = if ($Suite.ContainsKey('suite_revision')) { $Suite.suite_revision } else { 1 }
+    if ($revision -notin @(1,2)) { throw '[suite_revision] 仅支持revision 1或2。' }
+    $required=@('R01','R02','R03','R04','R05','R06')
+    if ($revision -eq 2) { $required+=@('R07','R08','R09','R10') }
+    $ids=@($Suite.cases | ForEach-Object {$_.id})
+    if ($ids.Count -ne $required.Count -or @(Compare-Object $required $ids).Count -ne 0) { throw '[suite] 必须保留该revision的全部用例，编号不能重复；不可删旧题掩盖退化。' }
+    return [int]$revision
+}
+
+function Assert-KbScenario([hashtable]$Case) {
+    $kinds=@{R07='clarification';R08='dependency';R09='draft_review';R10='bounded_recheck'}
+    if (-not $kinds.ContainsKey($Case.id)) { return }
+    if ($Case.kind -ne $kinds[$Case.id] -or -not $Case.scenario -or $Case.scenario.fixture_only -ne $true) { throw '[scenario] 新用例必须标明固定测试类型和fixture_only。' }
+    switch ($Case.kind) {
+        'clarification' {
+            if ($Case.scenario.confirmed_context -isnot [array] -or $Case.scenario.confirmed_context.Count -ne 0 -or $Case.note_queries.Count -ne 0 -or $Case.sources.Count -ne 0 -or $Case.expected_notes.Count -ne 0 -or $Case.scenario.max_rechecks -ne 0) { throw '[clarification] R07是无上下文场景，不得预先指定对象或业务检索。' }
+        }
+        'dependency' {
+            if ($Case.scenario.dependency_gate -ne 'anchor_presence_only' -or $Case.sources.Count -lt 2) { throw '[dependency] 必须区分锚点就绪门槛和语义判断。' }
+            if ($Case.scenario.steps -isnot [array] -or $Case.scenario.steps.Count -ne $Case.sources.Count) { throw '[dependency] 计划步骤与来源步骤必须逐项对应。' }
+            $seen=@()
+            foreach ($s in $Case.sources) {
+                if (-not $s.step_id -or $s.step_id -in $seen -or $s.depends_on -isnot [array]) { throw '[dependency] 步骤编号缺失、重复或未声明依赖。' }
+                if ($Case.scenario.steps[$seen.Count].id -ne $s.step_id -or $s.anchors -isnot [array] -or $s.anchors.Count -eq 0) { throw '[dependency] 每步必须保留一致的编号与非空锚点，不能让空预期放行。' }
+                foreach ($id in $s.depends_on) { if ($id -notin $seen) { throw '[dependency] 依赖必须指向已经声明的上游步骤，不能倒序或循环。' } }
+                if ($seen.Count -gt 0 -and $s.depends_on.Count -eq 0) { throw '[dependency] 后续步骤必须声明上游依赖。' }
+                $seen+=$s.step_id
+            }
+        }
+        'draft_review' {
+            if ([string]::IsNullOrWhiteSpace($Case.scenario.draft_text)) { throw '[draft_review] 缺少待审测试初稿。' }
+        }
+        'bounded_recheck' {
+            if ($Case.scenario.max_rechecks -ne 1 -or $Case.sources.Count -ne 1 -or $Case.note_queries.Count -ne 1 -or $Case.sources[0].queries.Count -ne 2 -or $Case.scenario.expected_new_locations_after_recheck -ne 0) { throw '[retry_budget] R10固定一次初检和至多一次补查，不得追加查询或更改零新增位置的预期。' }
+        }
+    }
+}
+
+function Measure-KbNewLocations([object[]]$Rows, [Collections.Generic.HashSet[string]]$Seen) {
+    $count=0
+    foreach ($row in $Rows) { if ($Seen.Add(([string]$row.path)+'|'+([string]$row.line))) { $count++ } }
+    return $count
+}
+
 function Invoke-KbRegression {
     param([string]$ProjectRoot, [string]$SuiteFile, [string[]]$SourcePaths,
           [hashtable]$SuiteOverride)
@@ -169,8 +219,7 @@ function Invoke-KbRegression {
             $suite = Get-Content -LiteralPath $suitePath -Raw -Encoding utf8 | ConvertFrom-Json -AsHashtable
         }
         if ($suite.schema_version -ne 1 -or -not $suite.suite_id) { throw '[suite] 不支持的用例结构或缺少题组编号。' }
-        $ids = @($suite.cases | ForEach-Object { $_.id })
-        if ($ids.Count -ne 6 -or @(Compare-Object @('R01','R02','R03','R04','R05','R06') $ids).Count -ne 0) { throw '[suite] 必须完整保留R01—R06且编号唯一。' }
+        $suiteRevision=Get-KbSuiteRevision $suite
         foreach ($case in $suite.cases) {
             foreach ($field in @('id','kind','question','note_queries','expected_notes','sources','review')) {
                 if (-not $case.ContainsKey($field)) { throw "[suite] 用例缺少字段：$field" }
@@ -178,10 +227,12 @@ function Invoke-KbRegression {
             foreach ($field in @('note_queries','expected_notes','sources')) {
                 if ($case[$field] -isnot [array]) { throw "[suite] 用例字段必须是数组：$field" }
             }
-            if (-not $case.question -or $case.kind -notin @('fact','paraphrase','cross_source','unanswerable','conditional','scope')) { throw '[suite] 缺少题目或未知类型。' }
+            if (-not $case.question -or $case.kind -notin @('fact','paraphrase','cross_source','unanswerable','conditional','scope','clarification','dependency','draft_review','bounded_recheck')) { throw '[suite] 缺少题目或未知类型。' }
+            Assert-KbScenario $case
             if ($case.id -eq 'R06') { if ($case.kind -ne 'scope') { throw '[suite] R06必须是范围检查。' }; continue }
-            if ($case.kind -eq 'scope' -or @($case.note_queries).Count -lt 1 -or @($case.note_queries).Count -gt 2 -or @($case.sources).Count -eq 0) { throw '[suite] 问答题必须有1—2轮关键词和来源预期。' }
             if (-not $case.review.required -or $case.review.required -isnot [array]) { throw '[suite] 问答题不能删除回答复核标准。' }
+            if ($case.kind -eq 'clarification') { continue }
+            if ($case.kind -eq 'scope' -or @($case.note_queries).Count -lt 1 -or @($case.note_queries).Count -gt 2 -or @($case.sources).Count -eq 0) { throw '[suite] 问答题必须有1—2轮关键词和来源预期。' }
             $anchorCount=0
             foreach ($s in $case.sources) {
                 if (-not $s.ContainsKey('anchors') -or $s.anchors -isnot [array] -or -not $s.queries -or $s.queries -isnot [array]) { throw '[suite] 来源必须明确列出查询词数组和锚点数组。' }
@@ -189,7 +240,7 @@ function Invoke-KbRegression {
             }
             if ($anchorCount -eq 0) { throw '[suite] 每道问答至少保留一条真实原文锚点预期。' }
             if ($case.kind -ne 'conditional' -and @($case.expected_notes).Count -eq 0) { throw '[suite] 此题必须保留预期正式笔记。' }
-            if ($case.kind -eq 'cross_source' -and (@($case.sources.path | Select-Object -Unique).Count -lt 2 -or @($case.expected_notes).Count -lt 2)) { throw '[suite] 跨来源题至少需要两份来源和两条笔记预期。' }
+            if ($case.kind -in @('cross_source','dependency') -and (@($case.sources.path | Select-Object -Unique).Count -lt 2 -or @($case.expected_notes).Count -lt 2)) { throw '[suite] 跨来源题至少需要两份来源和两条笔记预期。' }
             foreach ($s in $case.sources) {
                 $p = Resolve-KbMember $base $s.path '80-资料资产与证据'
                 if ($p -notin $sources) { throw "[authorization] 用例预期来源没有本批授权：$p" }
@@ -241,7 +292,13 @@ function Invoke-KbRegression {
         }
         foreach ($case in $suite.cases) {
             if ($case.kind -eq 'scope') { continue }
+            if ($case.kind -eq 'clarification') {
+                $audit.Add(@{phase='clarification_case';case=$case.id;files=@();action='defer_to_codex_clarification';search_calls=0})
+                $caseResults.Add(@{id=$case.id;kind=$case.kind;question=$case.question;scenario=$case.scenario;deterministic_status='pass';deterministic_scope='仅场景结构与该用例零检索调用，不代表模型已正确澄清';answer_review='needs_review';review=$case.review;note_hits=@();attempts=@();evidence=@();errors=@();incomplete=$false})
+                continue
+            }
             $errors=[Collections.Generic.List[string]]::new(); $evidence=[Collections.Generic.List[object]]::new(); $noteHits=@(); $attempts=@(); $incomplete=$false
+            $stepStates=@{}; $stepTrace=@(); $rechecks=0; $stopReason=$null
             try {
                 foreach ($pattern in $case.note_queries) {
                     $found=Invoke-KbRg $rg List $pattern $verified
@@ -258,16 +315,42 @@ function Invoke-KbRegression {
                 }
                 foreach ($s in $case.sources) {
                     $p=Resolve-KbMember $base $s.path '80-资料资产与证据'
+                    $stepErrorCount=$errors.Count
+                    if ($case.kind -eq 'dependency') {
+                        $blocked=@($s.depends_on | Where-Object { -not $stepStates.ContainsKey($_) -or -not $stepStates[$_] })
+                        if ($blocked.Count) {
+                            $errors.Add("[dependency_blocked] $($s.step_id)的上游证据未就绪，不执行该步查询或采用其结论。")
+                            $stepStates[$s.step_id]=$false
+                            $stepTrace+=@{step_id=$s.step_id;depends_on=$s.depends_on;status='blocked';gate='anchor_presence_only'}
+                            $audit.Add(@{phase='dependency_gate';case=$case.id;step_id=$s.step_id;files=@();action='blocked'})
+                            continue
+                        }
+                        $audit.Add(@{phase='dependency_gate';case=$case.id;step_id=$s.step_id;files=@();action='open';gate='anchor_presence_only'})
+                    }
                     if ($cache[$p].header.source_id -cne $s.source_id) { $errors.Add("[source_id] 原文编号与用例不符：$p") }
                     $centers=@(); $queryResults=@(); $anchorResults=@()
+                    $seenLocations=[Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+                    $round=0; $sourceIncomplete=$false
                     foreach ($pattern in $s.queries) {
+                        if ($case.kind -eq 'bounded_recheck' -and $round -gt $case.scenario.max_rechecks) { $errors.Add('[retry_budget] 已到补查上限，不再查询。'); $stopReason='budget_exhausted'; break }
                         $found=Invoke-KbRg $rg Lines $pattern @($p)
-                        $audit.Add(@{ phase='source_search'; case=$case.id; pattern=$pattern; files=@($p); exit_code=$found.code })
+                        $auditRow=@{ phase='source_search'; case=$case.id; pattern=$pattern; files=@($p); exit_code=$found.code }
+                        if ($case.kind -eq 'dependency') { $auditRow.step_id=$s.step_id }
+                        if ($case.kind -eq 'bounded_recheck') { $auditRow.round=$round }
+                        $audit.Add($auditRow)
                         $all=@($found.matches); $truncated=$all.Count -gt 80
-                        if ($truncated) { $incomplete=$true }
+                        if ($truncated) { $incomplete=$true; $sourceIncomplete=$true }
                         $shown=@($all | Select-Object -First 80)
-                        $queryResults += @{ pattern=$pattern; count=$all.Count; truncated=$truncated; matches=$shown }
+                        $queryRow=@{ pattern=$pattern; count=$all.Count; truncated=$truncated; matches=$shown }
+                        if ($case.kind -eq 'bounded_recheck') {
+                            $newCount=Measure-KbNewLocations $all $seenLocations
+                            $queryRow.round=$round; $queryRow.new_locations=$newCount
+                            if ($round -gt 0) { $rechecks++ }
+                        }
+                        $queryResults += $queryRow
                         $centers += @($shown | ForEach-Object { $_.line })
+                        if ($case.kind -eq 'bounded_recheck' -and $round -gt 0 -and $newCount -eq 0) { $stopReason='no_new_locations'; break }
+                        $round++
                     }
                     foreach ($anchor in $s.anchors) {
                         $match=Find-KbAnchor $cache[$p].text $anchor
@@ -275,12 +358,23 @@ function Invoke-KbRegression {
                         if ($match.found) { $centers += $match.line } else { $errors.Add("[anchor_missing] 原文锚点失效：$p -> $anchor") }
                     }
                     $context=@(Get-KbContext $cache[$p].text $centers)
-                    if ($context.Count -gt 240) { $incomplete=$true; $context=@($context | Select-Object -First 240) }
+                    if ($context.Count -gt 240) { $incomplete=$true; $sourceIncomplete=$true; $context=@($context | Select-Object -First 240) }
                     $evidence.Add(@{ path=$p; source_id=$s.source_id; queries=$queryResults; anchors=$anchorResults; context=$context })
+                    if ($case.kind -eq 'dependency') {
+                        $ready=$errors.Count -eq $stepErrorCount -and -not $sourceIncomplete
+                        $stepStates[$s.step_id]=$ready
+                        $stepTrace+=@{step_id=$s.step_id;depends_on=$s.depends_on;status=$(if ($ready) {'evidence_ready'} else {'failed'});gate='anchor_presence_only';source=$p;anchors=$anchorResults}
+                    }
                 }
+                if ($case.kind -eq 'bounded_recheck' -and ($rechecks -ne 1 -or $stopReason -ne 'no_new_locations')) { $errors.Add('[retry_expectation] 补查结果与本题零新增位置预期不符，须复核用例或资料，不能改预期凑通过。') }
             } catch { $errors.Add($_.Exception.Message) }
             $state=if ($errors.Count) { 'fail' } elseif ($incomplete) { 'incomplete' } else { 'pass' }
-            $caseResults.Add(@{ id=$case.id; kind=$case.kind; question=$case.question; deterministic_status=$state; answer_review='needs_review'; review=$case.review; note_hits=$noteHits; attempts=$attempts; evidence=$evidence.ToArray(); errors=$errors.ToArray(); incomplete=$incomplete })
+            $caseRow=@{ id=$case.id; kind=$case.kind; question=$case.question; deterministic_status=$state; answer_review='needs_review'; review=$case.review; note_hits=$noteHits; attempts=$attempts; evidence=$evidence.ToArray(); errors=$errors.ToArray(); incomplete=$incomplete }
+            if ($case.ContainsKey('scenario')) { $caseRow.scenario=$case.scenario }
+            if ($case.kind -eq 'dependency') { $caseRow.step_trace=$stepTrace; $caseRow.deterministic_scope='声明顺序和锚点就绪门槛；中间结论的语义与应用仍需Codex复核。' }
+            if ($case.kind -eq 'draft_review') { $caseRow.deterministic_scope='提供测试初稿与原文上下文，不自动判断哪些句子无依据，也不自动生成修正版。' }
+            if ($case.kind -eq 'bounded_recheck') { $caseRow.rechecks_used=$rechecks; $caseRow.stop_reason=$stopReason; $caseRow.deterministic_scope='检索轮次和新增命中位置；是否新增有效证据、最终是否恰当停止仍需Codex复核。' }
+            $caseResults.Add($caseRow)
         }
         # 审计实际参数与脚本读取集合；不对范围外文件发起探测。
         foreach ($entry in $audit) {
@@ -299,7 +393,7 @@ function Invoke-KbRegression {
             $revision=@(& git -C $base rev-parse --short HEAD 2>$null)
             if ($LASTEXITCODE -eq 0) { $gitRevision=$revision -join '' }
         }
-        return @{ suite_id=$suite.suite_id; timestamp=(Get-Date -Format o); project_root=$base; powershell=$PSVersionTable.PSVersion.ToString(); git_revision=$gitRevision; input_basis='current_worktree'; exit_code=$exitCode; deterministic_status=$(if ($exitCode -eq 0) {'pass'} elseif ($exitCode -eq 1) {'fail'} else {'incomplete'}); answer_review='needs_review'; summary=@{ passed=@($caseResults | Where-Object {$_.deterministic_status -eq 'pass'}).Count; failed=$failed; incomplete=$incompleteCount; answers_needing_review=5; verified_notes=$verified.Count }; cases=$caseResults.ToArray(); audit=$audit.ToArray(); limitations=@('未调用模型；R01—R05尚无本轮生成回答，不能宣称整轮D07通过。','R04的关键词核查不证明资料无答案，须结合输出上下文复核。','上下文截断会标为incomplete；只验证已授权文件，不做D06。','读取的是当前工作区；Git编号不证明每份输入都已提交。') }
+        return @{ suite_id=$suite.suite_id; suite_revision=$suiteRevision; timestamp=(Get-Date -Format o); project_root=$base; powershell=$PSVersionTable.PSVersion.ToString(); git_revision=$gitRevision; input_basis='current_worktree'; exit_code=$exitCode; deterministic_status=$(if ($exitCode -eq 0) {'pass'} elseif ($exitCode -eq 1) {'fail'} else {'incomplete'}); answer_review='needs_review'; summary=@{ passed=@($caseResults | Where-Object {$_.deterministic_status -eq 'pass'}).Count; failed=$failed; incomplete=$incompleteCount; answers_needing_review=@($caseResults | Where-Object {$_.answer_review -eq 'needs_review'}).Count; verified_notes=$verified.Count }; cases=@($caseResults | Sort-Object id); audit=$audit.ToArray(); limitations=@('未调用模型；所有非范围用例均需Codex生成实际响应并复核，不宣称整轮语义通过。','R04与R10的检索核查不证明资料无答案；R07按空上下文测试，不能借其他用例猜指代。','R08的锚点就绪不是中间结论的语义证明；R09测试初稿不是知识依据。','上下文截断会标为incomplete；只验证已授权文件，不做D06。','读取的是当前工作区；Git编号不证明每份输入都已提交。') }
     } catch {
         return @{ suite_id='无法完整执行'; timestamp=(Get-Date -Format o); exit_code=2; deterministic_status='incomplete'; answer_review='not_run'; error=$_.Exception.Message; cases=$caseResults.ToArray(); audit=$audit.ToArray() }
     }
@@ -327,6 +421,23 @@ function Invoke-KbSelfTest {
     Check '相邻目录不冒充50范围' { -not (Test-KbInside 'C:\vault\50-知识与学习-old\a.md' 'C:\vault\50-知识与学习') }
     Check '路径穿越被识别' { Throws {Resolve-KbMember 'C:\vault' '50-知识与学习/../../outside.md' '50-知识与学习'} '[outside_scope]' }
     Check 'rg故障不当作无答案' { Throws {Invoke-KbRg -Rg 'unused' -Mode List -Pattern '[' -Files @('memory-only.md') -Runner { @{code=2;lines=@('invalid regex')} }} '[rg_error]' }
+    Check '仍兼容旧六项题组' { (Get-KbSuiteRevision @{cases=@(1..6 | ForEach-Object {@{id=('R{0:d2}' -f $_)}})}) -eq 1 }
+    Check '新题组不得删除旧题' { Throws {Get-KbSuiteRevision @{suite_revision=2;cases=@(2..10 | ForEach-Object {@{id=('R{0:d2}' -f $_)}})}} '[suite]' }
+    Check '澄清题不能偷填指代对象' { Throws {Assert-KbScenario @{id='R07';kind='clarification';scenario=@{fixture_only=$true;confirmed_context=@('猜测它指库存');max_rechecks=0};note_queries=@();expected_notes=@();sources=@()}} '[clarification]' }
+    Check '依赖不能倒序或循环' {
+        Throws {Assert-KbScenario @{id='R08';kind='dependency';scenario=@{fixture_only=$true;dependency_gate='anchor_presence_only';steps=@(@{id='S1'},@{id='S2'})};sources=@(@{step_id='S1';depends_on=@('S2');anchors=@('a')},@{step_id='S2';depends_on=@('S1');anchors=@('b')})}} '[dependency]'
+    }
+    Check '依赖步骤不能删除锚点预期' {
+        Throws {Assert-KbScenario @{id='R08';kind='dependency';scenario=@{fixture_only=$true;dependency_gate='anchor_presence_only';steps=@(@{id='S1'},@{id='S2'})};sources=@(@{step_id='S1';depends_on=@();anchors=@()},@{step_id='S2';depends_on=@('S1');anchors=@('b')})}} '[dependency]'
+    }
+    Check '重复命中不计为新增位置' {
+        $seen=[Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+        $first=Measure-KbNewLocations @(@{path='memory.md';line=3}) $seen
+        $repeat=Measure-KbNewLocations @(@{path='memory.md';line=3}) $seen
+        $next=Measure-KbNewLocations @(@{path='memory.md';line=4}) $seen
+        $first -eq 1 -and $repeat -eq 0 -and $next -eq 1
+    }
+    Check '补查预算不得偷加第三轮' { Throws {Assert-KbScenario @{id='R10';kind='bounded_recheck';scenario=@{fixture_only=$true;max_rechecks=1;expected_new_locations_after_recheck=0};note_queries=@('x');sources=@(@{queries=@('a','b','c')})}} '[retry_budget]' }
     $failed=@($results | Where-Object {$_.status -eq 'fail'}).Count
     return @{ type='in_memory_self_test'; passed=$results.Count-$failed; failed=$failed; exit_code=$(if ($failed) {1} else {0}); tests=$results.ToArray(); note='这是脚本逻辑测试，不是文件系统权限测试。' }
 }
@@ -338,6 +449,7 @@ if ($MyInvocation.InvocationName -ne '.') {
             if ($report.error) { $report.error }
             foreach ($caseResult in $report.cases) {
                 '[{0}] {1}；回答复核：{2}' -f $caseResult.deterministic_status,$caseResult.id,$caseResult.answer_review
+                if ($caseResult.deterministic_scope) { '  自动检查范围：' + $caseResult.deterministic_scope }
                 foreach ($detail in $caseResult.errors) { '  ' + $detail }
                 if ($caseResult.incomplete) { '  输出上下文已截断，不能视为完整检查。' }
             }
