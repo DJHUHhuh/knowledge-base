@@ -1,0 +1,76 @@
+{
+  "task": "KB-LOCAL-VECTOR-01 v1.1-A-CLOSEOUT-01",
+  "status": "draft",
+  "updated": "2026-10-03",
+  "identity": "管理配置记录，非课程事实；本卡未创建或接入读取此配置的程序。",
+  "consumed_by_program": false,
+  "paths": {
+    "venv": "E:\\.openclaw\\kb-vector-lab\\KB-LOCAL-VECTOR-01\\.venv",
+    "interpreter": "E:\\.openclaw\\kb-vector-lab\\KB-LOCAL-VECTOR-01\\.venv\\Scripts\\python.exe",
+    "model": "E:\\.openclaw\\kb-vector-lab\\KB-LOCAL-VECTOR-01\\model",
+    "model_trial_temp": "E:\\.openclaw\\kb-vector-lab\\KB-LOCAL-VECTOR-01\\tmp\\A-MODEL-01",
+    "model_trial_cache": "E:\\.openclaw\\kb-vector-lab\\KB-LOCAL-VECTOR-01\\cache\\A-MODEL-01"
+  },
+  "observed_versions": {
+    "python": "3.13.9",
+    "bootstrap_pip": "25.2",
+    "sentence-transformers": "6.1.0",
+    "transformers": "5.18.0",
+    "torch_distribution": "2.14.1",
+    "torch_runtime": "2.14.1+cpu",
+    "torch_cuda": null,
+    "numpy": "2.5.3"
+  },
+  "model": {
+    "repo": "BAAI/bge-small-zh-v1.5",
+    "revision": "7999e1d3359715c523056ef9478215996d62a620",
+    "locally_ready_as_recorded": true,
+    "file_count_as_recorded": 11,
+    "bytes_as_recorded": 96405966
+  },
+  "verified_model_trial_parameters": {
+    "device": "cpu",
+    "backend": "torch",
+    "floating_dtype": "float32",
+    "integer_buffers_preserved": "int64",
+    "batch_size": 1,
+    "threads": 4,
+    "interop_threads": 4,
+    "absolute_local_path": true,
+    "local_files_only": true,
+    "trust_remote_code": false,
+    "token": false,
+    "python_flags": ["-X", "utf8", "-I", "-B"],
+    "encoding": "UTF-8 stdin and strict UTF-8 stdout/stderr; ASCII-safe outer JSON",
+    "offline_environment": {
+      "HF_HUB_OFFLINE": "1",
+      "TRANSFORMERS_OFFLINE": "1",
+      "HF_DATASETS_OFFLINE": "1",
+      "HF_HUB_DISABLE_TELEMETRY": "1",
+      "HF_HUB_DISABLE_IMPLICIT_TOKEN": "1"
+    },
+    "cache_scope": "HF/ST/TORCH/XDG caches task-local under model_trial_cache; TEMP/TMP under model_trial_temp; no global configuration change",
+    "network_guard": "Python audit blocks socket.connect/connect_ex/getaddrinfo/sendto; no such events in recorded successful tests, not OS-level isolation or a complete network audit",
+    "future_run_requires_separate_authorization": true,
+    "original_trial_budget": {
+      "minimum_available_memory_bytes": 4294967296,
+      "child_timeout_seconds": 300,
+      "meaning": "原试验保守预算，不是官方最低要求；不适用于本次静态文档保存的启动门槛"
+    }
+  },
+  "retrieval_conventions_not_implemented_or_validated": {
+    "default_route": "keyword",
+    "vector_enabled": false,
+    "stage_B_started": false,
+    "knowledge_index_built": false,
+    "switch_and_recovery_implemented": false,
+    "meaning": "后续检索路线约定及未实施状态，不是已有程序开关；模型准备通过不等于知识库检索验收"
+  },
+  "evidence": {
+    "install_manifest": "E:\\.openclaw\\kb-vector-lab\\KB-LOCAL-VECTOR-01\\records\\A-INSTALL-01-manifest.json",
+    "install_result": "E:\\.openclaw\\kb-vector-lab\\KB-LOCAL-VECTOR-01\\records\\A-INSTALL-01-result.md",
+    "model_manifest": "E:\\.openclaw\\kb-vector-lab\\KB-LOCAL-VECTOR-01\\records\\A-MODEL-01-manifest.json",
+    "model_result": "E:\\.openclaw\\kb-vector-lab\\KB-LOCAL-VECTOR-01\\records\\A-MODEL-01-result.md",
+    "current_sections": "INSTALL stage_I and post_I_review_and_human_evidence; MODEL runtime/tests/test_code/final_review; reports' latest appended acceptance sections"
+  }
+}

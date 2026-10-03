@@ -1,0 +1,9 @@
+# KB-LOCAL-VECTOR-01 v1.1-A-CLOSEOUT-01 | draft management record | 2026-10-03
+# Source: E:/.openclaw/kb-vector-lab/KB-LOCAL-VECTOR-01/records/A-INSTALL-01-manifest.json
+# Evidence: stage_I.test_result.versions; acceptance: post_I_review_and_human_evidence.
+# Main distribution pins only; all 42 installed business packages are in requirements.lock.txt.
+# torch distribution is 2.14.1; observed CPU runtime is 2.14.1+cpu (CUDA: None).
+# Record only: no install, upgrade, dependency resolution or future reinstall validation in this card.
+sentence-transformers==6.1.0
+transformers==5.18.0
+torch==2.14.1
