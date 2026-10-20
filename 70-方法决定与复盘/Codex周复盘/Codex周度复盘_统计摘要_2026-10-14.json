@@ -1,0 +1,237 @@
+{
+  "window_start": "2026-10-07T13:35:16+08:00",
+  "window_end_exclusive": "2026-10-14T13:35:16+08:00",
+  "timezone": "Asia/Shanghai",
+  "metric": "observable_session_occupancy_not_human_focus",
+  "current_audit_excluded": true,
+  "hours": {
+    "0": 25.6889466666513,
+    "5": 29.94061333331797,
+    "10": 33.20811333331797,
+    "15": 35.99700222220686
+  },
+  "raw_turn_sum_hours": 35.74283555554019,
+  "projects": [
+    {
+      "name": "博客",
+      "hours": 14.634594814799451,
+      "share_percent": 44.1,
+      "turns": 101,
+      "user_role_records": 103
+    },
+    {
+      "name": "知识库",
+      "hours": 9.73125,
+      "share_percent": 29.3,
+      "turns": 220,
+      "user_role_records": 115
+    },
+    {
+      "name": "视频转白模",
+      "hours": 4.6375,
+      "share_percent": 14.0,
+      "turns": 47,
+      "user_role_records": 39
+    },
+    {
+      "name": "工具安全与Office排障",
+      "hours": 1.7627777777777778,
+      "share_percent": 5.3,
+      "turns": 13,
+      "user_role_records": 16
+    },
+    {
+      "name": "课程笔记",
+      "hours": 0.8681481481481482,
+      "share_percent": 2.6,
+      "turns": 6,
+      "user_role_records": 6
+    },
+    {
+      "name": "剧审",
+      "hours": 0.8429629629629629,
+      "share_percent": 2.5,
+      "turns": 27,
+      "user_role_records": 8
+    },
+    {
+      "name": "创意研究与小实验",
+      "hours": 0.4942129629629629,
+      "share_percent": 1.5,
+      "turns": 15,
+      "user_role_records": 14
+    },
+    {
+      "name": "上次复盘",
+      "hours": 0.23666666666666666,
+      "share_percent": 0.7,
+      "turns": 1,
+      "user_role_records": 3
+    }
+  ],
+  "coverage": {
+    "window": [
+      "2026-10-07T13:35:16+08:00",
+      "2026-10-14T13:35:16+08:00"
+    ],
+    "scanned_files": 308,
+    "active_files": 56,
+    "window_log_bytes": 1194264335,
+    "db_turns": 430,
+    "turns": 430,
+    "items": 10666,
+    "bad": [],
+    "duplicate_items": {},
+    "db_complement": {},
+    "statuses": {
+      "task_complete": 411,
+      "turn_aborted": 18,
+      "incomplete-last-item": 1
+    }
+  },
+  "historical_thread_ids": 27,
+  "historical_subagent_thread_ids": 3,
+  "daily_hours": {
+    "2026-10-07": 3.8144444444444443,
+    "2026-10-08": 4.276944444444444,
+    "2026-10-09": 7.0633333333333335,
+    "2026-10-10": 1.7938888888888889,
+    "2026-10-11": 1.9822222222222223,
+    "2026-10-12": 6.577222222222222,
+    "2026-10-13": 7.1930555555555555,
+    "2026-10-14": 0.5070022222068574
+  },
+  "storage_snapshots_not_growth": [
+    {
+      "root": "C:/Users/13238/.codex",
+      "files": 2601,
+      "bytes": 6559146891,
+      "week_modified_files": 1404,
+      "week_modified_bytes": 3464959176
+    },
+    {
+      "root": "C:/Users/13238/.cache/codex-runtimes",
+      "files": 22470,
+      "bytes": 1567017839,
+      "week_modified_files": 18911,
+      "week_modified_bytes": 1238559250
+    },
+    {
+      "root": "C:/Users/13238/AppData/Roaming/Codex/web/Codex",
+      "files": 2104,
+      "bytes": 448427826,
+      "week_modified_files": 946,
+      "week_modified_bytes": 204103932
+    },
+    {
+      "root": "C:/Users/13238/Documents/Codex",
+      "files": 5168,
+      "bytes": 805914422,
+      "week_modified_files": 3529,
+      "week_modified_bytes": 92774447
+    },
+    {
+      "root": "E:/博客",
+      "files": 43438,
+      "bytes": 11102868156,
+      "week_modified_files": 17461,
+      "week_modified_bytes": 9758056336
+    },
+    {
+      "root": "E:/.openclaw/zjj知识库",
+      "files": 1141,
+      "bytes": 18544987,
+      "week_modified_files": 312,
+      "week_modified_bytes": 7832256
+    },
+    {
+      "root": "E:/.openclaw/剧审——剧本合规预审",
+      "files": 186,
+      "bytes": 12375145,
+      "week_modified_files": 19,
+      "week_modified_bytes": 245126
+    },
+    {
+      "root": "E:/.openclaw/最新工作区",
+      "files": 96,
+      "bytes": 15615309,
+      "week_modified_files": 4,
+      "week_modified_bytes": 268944
+    },
+    {
+      "root": "E:/.openclaw/烧烤店点单系统",
+      "files": 3583,
+      "bytes": 142273195,
+      "week_modified_files": 34,
+      "week_modified_bytes": 1237416
+    },
+    {
+      "root": "D:/桌面/图片测试",
+      "files": 0,
+      "bytes": 0,
+      "week_modified_files": 0,
+      "week_modified_bytes": 0
+    },
+    {
+      "root": "E:/.openclaw/视频转白膜",
+      "files": 86376,
+      "bytes": 25648608840,
+      "week_modified_files": 79037,
+      "week_modified_bytes": 24391799423
+    },
+    {
+      "root": "E:/.openclaw/kb-vector-lab",
+      "files": 24030,
+      "bytes": 1117921257,
+      "week_modified_files": 22,
+      "week_modified_bytes": 4946688
+    },
+    {
+      "root": "C:/Users/13238/Documents/ChatGPT/测试",
+      "files": 20,
+      "bytes": 26349,
+      "week_modified_files": 20,
+      "week_modified_bytes": 26349
+    },
+    {
+      "root": "D:/VirtualBox",
+      "files": 173,
+      "bytes": 246764111,
+      "week_modified_files": 0
+    },
+    {
+      "root": "D:/VirtualMachines",
+      "files": 21,
+      "bytes": 8269553067,
+      "week_modified_files": 21
+    },
+    {
+      "root": "C:/Users/13238/CodexBackup",
+      "files": 8994,
+      "bytes": 2443233635,
+      "week_modified_files": 0
+    }
+  ],
+  "skill_md_files_main_scope": {
+    "plugin_cache": 51,
+    "repair_snapshot": 5,
+    "system": 5,
+    "personal": 1,
+    "runtime_or_dependency": 22
+  },
+  "blog_intermediates": {
+    "blog_4k_enhancement_modified_logical_bytes": 7691043708,
+    "blog_loop_samples_modified_logical_bytes": 576750830
+  },
+  "limits": [
+    "Intervals include assistant execution and background waits; no precise human focus time.",
+    "5/10/15-minute variants are method sensitivity, not confidence intervals.",
+    "Parallel distinct projects receive equal shares; same-project chats are not double counted.",
+    "User-role records include attachments, browser evidence, receipts and coordination.",
+    "File logical sizes may count hard links repeatedly; timestamps do not prove new creation or authorship.",
+    "Other-device and ChatGPT web usage is not estimated.",
+    "Historical tests were inspected, not all rerun.",
+    "Video project was rebuilt after the user cleared it on October 7.",
+    "Window overlaps previous report by 15 minutes 59 seconds."
+  ]
+}

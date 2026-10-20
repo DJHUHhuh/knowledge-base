@@ -1,0 +1,73 @@
+{
+  "window_start": "2026-09-30T13:51:15+08:00",
+  "window_end_exclusive": "2026-10-07T13:51:15+08:00",
+  "timezone": "Asia/Shanghai",
+  "primary_metric": "observable_session_occupancy_with_gaps_up_to_10_minutes",
+  "not_human_focus_time": true,
+  "current_audit_excluded": true,
+  "hours": {
+    "raw_turn_sum_with_parallel_double_counting": 48.4055327777,
+    "execution_interval_union": 29.3440144444,
+    "union_with_gaps_up_to_5_minutes": 33.7383847222,
+    "union_with_gaps_up_to_10_minutes": 37.0544363889,
+    "union_with_gaps_up_to_15_minutes": 40.2026719444
+  },
+  "allocation": "Overlapping distinct projects receive equal shares; multiple chats within one project do not multiply allocation; short gaps are assigned to the next starting projects.",
+  "projects": [
+    {"name":"知识库","hours":11.9905754630,"turns":394,"user_role_records":157},
+    {"name":"博客","hours":11.3476704630,"turns":133,"user_role_records":133},
+    {"name":"视频转白模","hours":9.2951388889,"turns":34,"user_role_records":41},
+    {"name":"剧审","hours":3.1977182407,"turns":97,"user_role_records":34},
+    {"name":"烧烤店点单系统","hours":0.5883333333,"turns":11,"user_role_records":11},
+    {"name":"手册、工具和上次复盘","hours":0.635,"turns":10,"user_role_records":10}
+  ],
+  "coverage": {
+    "session_files_scanned":266,
+    "files_with_events_in_window":46,
+    "historical_thread_ids":17,
+    "database_only_blog_thread_ids":1,
+    "normalized_turns":679,
+    "normalized_items":17063,
+    "user_role_records":386,
+    "missing_end_intervals_truncated_at_last_event":7,
+    "aborted_intervals_included":21,
+    "raw_window_log_line_bytes":980243319
+  },
+  "storage_snapshot_bytes_not_weekly_growth": {
+    "codex_home":3919517725,
+    "codex_runtimes":1472022559,
+    "browser_state":333810872,
+    "blog":1011373407,
+    "knowledge_base":10613396,
+    "knowledge_base_vector_lab":1112974569,
+    "script_review":12263359,
+    "barbecue_ordering":142272409,
+    "video_project_at_initial_inventory_only":76899661110,
+    "video_delivery_at_initial_verification_only":21876602
+  },
+  "skill_md_files": {
+    "system":5,
+    "plugin_cache":43,
+    "runtime_or_project_dependencies":15,
+    "total":63
+  },
+  "live_change_during_audit": {
+    "path":"E:/.openclaw/视频转白膜",
+    "initial_inventory_time_approximate":"2026-10-07T13:55:18+08:00",
+    "empty_directory_observed":"2026-10-07T14:01:00+08:00",
+    "directory_last_write_time":"2026-10-07T14:00:23+08:00",
+    "reason":"User explicitly confirmed clearing this directory during the audit; this audit performed no deletion or move.",
+    "backup_or_recoverability_verified":false,
+    "current_project_directory_files":0,
+    "delivery_file_availability_at_original_paths":false
+  },
+  "limits":[
+    "Time estimates include assistant execution and background waits, not just human activity.",
+    "5/10/15 minute variants are method sensitivity, not confidence intervals.",
+    "User-role records include attachments, receipts and tool-generated evidence.",
+    "Storage is logical file size at inventory time, not net growth or disk allocation.",
+    "Historical project tests were inspected, not all rerun.",
+    "Window overlaps the previous report by approximately 32 hours 41 minutes.",
+    "Deleted, unavailable or unsynced records and other devices may be missing."
+  ]
+}

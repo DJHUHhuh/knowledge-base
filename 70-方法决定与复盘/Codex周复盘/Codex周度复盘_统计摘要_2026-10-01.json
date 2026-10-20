@@ -1,0 +1,73 @@
+{
+  "window": {
+    "start_inclusive": "2026-09-24T22:32:18+08:00",
+    "end_exclusive": "2026-10-01T22:32:18+08:00",
+    "timezone": "Asia/Shanghai",
+    "excluded_current_audit_thread": "01a0a531-00ce-76d1-8955-4e72890f81e1"
+  },
+  "coverage": {
+    "scanned_jsonl_files": 243,
+    "jsonl_files_with_window_events": 37,
+    "logical_chats": 19,
+    "positive_duration_turns": 369,
+    "user_messages_including_attachment_only": 291,
+    "empty_text_user_messages": 5,
+    "normalized_items": 5727,
+    "completed_turns": 353,
+    "aborted_turns": 13,
+    "missing_end_marker_turns": 3,
+    "window_event_bytes": 152406053,
+    "known_gap": "博客仓库9月26日3个提交以及9月28日13:19提交未找到对应本地会话过程；不以提交间隔补算工时。"
+  },
+  "time_hours": {
+    "raw_turn_sum_not_deduplicated": 18.07306722217136,
+    "turn_interval_union": 14.227267499963443,
+    "union_plus_gaps_at_most_5_minutes": 18.240727499988346,
+    "union_plus_gaps_at_most_10_minutes": 21.612949722210566,
+    "union_plus_gaps_at_most_15_minutes": 25.539060833321678,
+    "interpretation": "可追溯交互及执行窗口；不是精确人工作时，不保证完整七天覆盖。5—15分钟范围是方法敏感性，不是置信区间。"
+  },
+  "project_allocation_10_minute_method": [
+    {"project": "知识库", "hours": 9.147037037037038, "user_messages": 150, "turns": 191},
+    {"project": "博客及烧烤项目作品资料", "hours": 7.629827037012136, "user_messages": 72, "turns": 73},
+    {"project": "课程整理与协作手册", "hours": 1.9408333333333334, "user_messages": 21, "turns": 21},
+    {"project": "通用协作与工具环境", "hours": 1.435126666691568, "user_messages": 32, "turns": 34},
+    {"project": "剧审", "hours": 1.3592923148031588, "user_messages": 13, "turns": 47},
+    {"project": "随机数实验", "hours": 0.10083333333333333, "user_messages": 3, "turns": 3}
+  ],
+  "snapshot_sizes_bytes_not_weekly_growth": {
+    "C:/Users/13238/.codex": 2934448957,
+    "C:/Users/13238/.cache/codex-runtimes": 1472022559,
+    "C:/Users/13238/AppData/Roaming/Codex/web/Codex": 246575155,
+    "E:/博客": 381890160,
+    "E:/.openclaw/zjj知识库": 8151348,
+    "E:/.openclaw/剧审——剧本合规预审": 2769415
+  },
+  "skills_physical_files_not_invocations": {
+    "total_in_scanned_roots": 57,
+    "codex_system": 5,
+    "codex_plugin_cache": 42,
+    "runtime_and_dependency": 10
+  },
+  "blog_file_categories": {
+    "source_and_public_assets": 68,
+    "dependencies": 9279,
+    "test_artifacts": 9457,
+    "document_backups": 269,
+    "git_metadata": 396,
+    "build_cache": 39,
+    "project_documents_and_configuration": 15
+  },
+  "collaboration_tool_events": {
+    "send_message_to_thread": 106,
+    "wait_threads": 185,
+    "wait_threads_duration_sum_seconds_not_human_time": 4227.016705699999
+  },
+  "verification": {
+    "sources": ["会话JSONL", "只读SQLite状态与历史", "项目Git历史", "项目文件与既有验证记录", "文件元数据"],
+    "project_tests_rerun": false,
+    "original_projects_modified_by_audit": false,
+    "cache_deleted": false,
+    "credentials_or_cookies_read": false
+  }
+}
